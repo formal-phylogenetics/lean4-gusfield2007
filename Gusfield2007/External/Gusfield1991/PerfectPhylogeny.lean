@@ -369,7 +369,7 @@ theorem isPerfectPhylogeny_map {T : SimpleGraph W} {T' : SimpleGraph W'} {φ : X
       exact f.map_adj_iff.2 this
   split k x y := by
     rw [h.split k x y]
-    exact (reachable_deleteEdges_iso f (edge k) (φ x) (φ y)).symm
+    exact (SimpleGraph.reachable_deleteEdges_singleton_iso f (edge k) (φ x) (φ y)).symm
 
 end Trees
 
@@ -391,9 +391,9 @@ theorem exists_isPerfectPhylogeny_iff {X κ : Type*} [Finite X] [Nonempty X] [Fi
       obtain ⟨x, y, hxy⟩ := hA m
       have hnr : ¬ (T.deleteEdges {edge m}).Reachable (φ x) (φ y) := fun hr => hxy ((h.split m x y).2 hr)
       rw [hm] at hnr ⊢
-      rcases reachable_deleteEdges_or hT.1 u v (φ x) with h₁ | h₁
+      rcases SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT.1 u v (φ x) with h₁ | h₁
       · exact ⟨x, h₁⟩
-      · rcases reachable_deleteEdges_or hT.1 u v (φ y) with h₂ | h₂
+      · rcases SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT.1 u v (φ y) with h₂ | h₂
         · exact ⟨y, h₂⟩
         · exact absurd (h₁.symm.trans h₂) hnr
     induction hk : edge k using Sym2.ind with

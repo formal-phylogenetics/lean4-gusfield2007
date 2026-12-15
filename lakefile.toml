@@ -18,7 +18,7 @@ rev = "v4.37.0-rc1"
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
+rev = "20f36114cc17a2e4a40c12185693c7ceef19c1ce"
 
 # Every module of the project is in Gusfield2007/, but its Challenge and its Solution, which are in
 # palomar/ (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 2 and 3).

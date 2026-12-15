@@ -1029,7 +1029,7 @@ omit [LinearOrder ι] in
 theorem IsTBar.singleton_mem_splitSides [Finite W] (hT : IsTBar M T φ edge) (r : M) {r' : M} (hne : r' ≠ r) :
     ({r} : Set M) ∈ Phylogenetics.SplitsEquivalence.splitSides T φ := by
   have hφ : φ r ≠ φ r' := fun h => hne (hT.label_injective h).symm
-  obtain ⟨u, hu, -⟩ := Phylogenetics.SplitsEquivalence.exists_adj_reachable_deleteEdges hT.isTree.connected hφ
+  obtain ⟨u, hu, -⟩ := SimpleGraph.Connected.exists_adj_reachable_deleteEdges hT.isTree.connected hφ
   refine ⟨s(φ r, u), hu, r, ?_⟩
   ext y
   simp only [Set.mem_singleton_iff, Phylogenetics.SplitsEquivalence.edgeSide, Set.mem_ofPred_eq]
@@ -1367,11 +1367,11 @@ theorem Network.center_eq (hT : IsTBar M T φ edge) (hd : N.Derives M) (f : N.bl
     {c : (incompatGraph M).ConnectedComponent} (hnt : c.supp.Nontrivial) (hiff : ∀ i, N.site i ∈ B ↔ i ∈ c.supp) {t : V} (ht : t ∈ N.blobVerts B) {v : W}
     (hv : ∀ k : SuperChar M, k.1 = c → v ∈ edge k)
     (hv' : ∀ k : SuperChar M, k.1 = c → ∀ r : M, charValue k r = true → ¬ SameSide T (edge k) (φ r) v) : f (N.toBlobNode t) = v := by
-  have hiso : ∀ (e : Sym2 N.BlobNode) (a b : N.BlobNode), SameSide T (e.map f) (f a) (f b) ↔ SameSide N.blobbedTree e a b := Phylogenetics.SplitsEquivalence.reachable_deleteEdges_iso f
+  have hiso : ∀ (e : Sym2 N.BlobNode) (a b : N.BlobNode), SameSide T (e.map f) (f a) (f b) ↔ SameSide N.blobbedTree e a b := SimpleGraph.reachable_deleteEdges_singleton_iso f
   by_contra hne
   have hfb : f (f.symm v) = v := f.apply_symm_apply v
   have hne' : f.symm v ≠ N.toBlobNode t := fun h => hne (by rw [← h, hfb])
-  obtain ⟨u, hu, hus⟩ := Phylogenetics.SplitsEquivalence.exists_adj_reachable_deleteEdges N.blobbedTree_isTree.1.connected hne'
+  obtain ⟨u, hu, hus⟩ := SimpleGraph.Connected.exists_adj_reachable_deleteEdges N.blobbedTree_isTree.1.connected hne'
   have hu' : T.Adj v (f u) := by
     have := f.map_adj_iff.2 hu
     rwa [hfb] at this
@@ -1423,7 +1423,7 @@ theorem Network.isTreeNormalStructural_of_iso (hT : IsTBar M T φ edge) (hd : N.
     N.IsTreeNormalStructural ∧ N.DegreeCond := by
   have hnd := hf.nodeDisjoint
   have hconn := N.blobbedTree_isTree.1
-  have hiso : ∀ (e : Sym2 N.BlobNode) (a b : N.BlobNode), SameSide T (e.map f) (f a) (f b) ↔ SameSide N.blobbedTree e a b := Phylogenetics.SplitsEquivalence.reachable_deleteEdges_iso f
+  have hiso : ∀ (e : Sym2 N.BlobNode) (a b : N.BlobNode), SameSide T (e.map f) (f a) (f b) ↔ SameSide N.blobbedTree e a b := SimpleGraph.reachable_deleteEdges_singleton_iso f
   have hdeg : N.DegreeCond := by
     intro v hv
     have h₂ := Phylogenetics.SplitsEquivalence.ncard_neighborSet_iso f v
@@ -1610,7 +1610,7 @@ theorem Network.IsBlobTop.reach_iff (hnd : N.BlobsNodeDisjoint) {B : Set E} (hB 
 theorem Network.isEfficient_of_iso (hT : IsTBar M T φ edge) (hd : N.Derives M) (hf : N.IsFullyDecomposedFor (incompatGraph M))
     (f : N.blobbedTree ≃g T) (hfr : ∀ v r (hr : r ∈ M), N.IsLeaf v → N.label v = r → f (N.toBlobNode v) = φ ⟨r, hr⟩) : N.IsEfficient := by
   have hnd := hf.nodeDisjoint
-  have hiso : ∀ (e : Sym2 N.BlobNode) (a b : N.BlobNode), SameSide T (e.map f) (f a) (f b) ↔ SameSide N.blobbedTree e a b := Phylogenetics.SplitsEquivalence.reachable_deleteEdges_iso f
+  have hiso : ∀ (e : Sym2 N.BlobNode) (a b : N.BlobNode), SameSide T (e.map f) (f a) (f b) ↔ SameSide N.blobbedTree e a b := SimpleGraph.reachable_deleteEdges_singleton_iso f
   obtain ⟨hs, hdeg⟩ := N.isTreeNormalStructural_of_iso hT hd hf f hfr
   have hstrong := hs.noAncestralExit.atEntered hd hdeg hnd
   -- Two exits of a blob with one label are one arc.

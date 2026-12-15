@@ -33,8 +33,8 @@ theorem sameSide_of_not_sameSide (hT : T.Connected) {e : Sym2 W} {x y z : W} (hx
     SameSide T e x y := by
   induction e using Sym2.ind with
   | _ a b =>
-    rcases Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or hT a b x with h₁ | h₁ <;> rcases Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or hT a b y with h₂ | h₂ <;>
-      rcases Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or hT a b z with h₃ | h₃
+    rcases SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT a b x with h₁ | h₁ <;> rcases SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT a b y with h₂ | h₂ <;>
+      rcases SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT a b z with h₃ | h₃
     · exact h₁.symm.trans h₂
     · exact h₁.symm.trans h₂
     · exact absurd (h₁.symm.trans h₃) hx

@@ -3,11 +3,12 @@ module
 public import Mathlib.Logic.Relation
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Basic
+public import Phylogenetics.ForMathlib.Logic.Relation
 
 /-!
 # Relations along which a function increases
 
-A function that increases along a relation increases along its paths, so the relation is acyclic; on a finite type, an acyclic relation has such a function; and adding one arc that closes no cycle keeps a relation acyclic.
+On a finite type, an acyclic relation has a function that increases along it; a rank that increases along the arcs of a multigraph makes their relation acyclic; and adding one arc that closes no cycle keeps a relation acyclic. That a function increasing along a relation increases along its paths, so that the relation is acyclic, is `Relation.TransGen.lt_of_forall_lt` and `Relation.not_transGen_self_of_forall_lt` of lean4-phylogenetics (`Phylogenetics.ForMathlib.Logic.Relation`).
 -/
 
 @[expose] public section
@@ -15,16 +16,6 @@ A function that increases along a relation increases along its paths, so the rel
 open scoped Classical
 
 namespace Relation
-
-/-- A function that increases along a relation increases along its paths. -/
-theorem TransGen.lt_of_forall_lt {α β : Type*} [Preorder β] {r : α → α → Prop} (f : α → β) (h : ∀ a b, r a b → f a < f b) {a b : α} (hab : Relation.TransGen r a b) : f a < f b := by
-  induction hab with
-  | single hb => exact h _ _ hb
-  | tail _ hb ih => exact ih.trans (h _ _ hb)
-
-/-- A relation along which a function increases is acyclic. -/
-theorem not_transGen_self_of_forall_lt {α β : Type*} [Preorder β] {r : α → α → Prop} (f : α → β) (h : ∀ a b, r a b → f a < f b) (x : α) : ¬ Relation.TransGen r x x :=
-  fun hx => lt_irrefl _ (TransGen.lt_of_forall_lt f h hx)
 
 /-- A strictly increasing rank exists on a finite acyclic relation. -/
 theorem exists_forall_lt_of_not_transGen_self {α : Type*} [Finite α] (r : α → α → Prop) (hr : ∀ a, ¬ Relation.TransGen r a a) :

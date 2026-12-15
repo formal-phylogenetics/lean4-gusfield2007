@@ -2,11 +2,11 @@
 
 Lemmas that say nothing about phylogenetics, filed by field as Mathlib files them and named as
 Mathlib would name them, in Mathlib's namespaces, so that they can be contributed to Mathlib. They
-import only Mathlib.
+import only Mathlib and the general mathematics of lean4-phylogenetics (`Phylogenetics/ForMathlib/`).
 
 | File | Contents | Where it could go |
 | --- | --- | --- |
-| `Logic/Relation.lean` | a function increasing along a relation increases along its transitive closure, which is then acyclic; a finite acyclic relation has such a function into `ℕ`; adding a pair that closes no cycle keeps a relation acyclic | `Mathlib/Logic/Relation.lean` |
+| `Logic/Relation.lean` | a finite acyclic relation has a function into `ℕ` that increases along it; a rank that increases along the arcs of a multigraph makes their relation acyclic, by `Relation.not_transGen_self_of_forall_lt` of lean4-phylogenetics; adding a pair that closes no cycle keeps a relation acyclic | `Mathlib/Logic/Relation.lean` |
 | `Data/List.lean` | the image of the elements of two lists; membership in a prefix by `List.idxOf`; a sum bounded termwise; filters by comparable predicates; a sum of counts over `Finset.range` | `Mathlib/Data/List/Basic.lean`, `Mathlib/Algebra/Order/BigOperators/Group/List.lean` |
 | `Data/Nat/Bitwise.lean` | `Nat.beq`, the top bit `Nat.log2`, `Nat.land` and `Nat.xor` bit by bit, `xor` with a power of two below `2 ^ m`; a chain of powers | `Mathlib/Data/Nat/Bitwise.lean` |
 | `Data/Finset.lean` | `Finset.image` with two decidability instances; `Equiv.finsetCongr` and unions, differences, inclusion and cardinality; a shift of an interval of summation | `Mathlib/Data/Finset/Image.lean`, `Mathlib/Logic/Equiv/Finset.lean`, `Mathlib/Algebra/BigOperators/Intervals.lean` |

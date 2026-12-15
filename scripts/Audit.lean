@@ -5,11 +5,13 @@ public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `Gusfield2007/`
 -- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but not
--- the Challenge, which holds a copy of the definitions of `Gusfield2007/Defs.lean`; then the modules of the
--- library `Phylogenetics` that the project imports, whose proofs the audit reads too. Generate the
--- first lines with
+-- the Challenge, which holds a copy of the definitions of `Gusfield2007/Defs.lean`; then every module
+-- of the library `Phylogenetics`, which this repository requires (lean4-phylogenetics,
+-- docs/CONVENTIONS.md, Section 3), whose proofs the audit reads too. Generate the lines with
 --   { find Gusfield2007 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
+--   (cd .lake/packages/Phylogenetics && find Phylogenetics -name '*.lean') |
+--     sed 's/\.lean$//; s#/#.#g; s/^/import all /' | sort
 import all Gusfield2007.Applications.Histories
 import all Gusfield2007.Applications.MergedTreeness
 import all Gusfield2007.Applications.Parsimony
@@ -101,7 +103,172 @@ import all Gusfield2007.ProofOfDecomposition.TreeCuts
 import all Gusfield2007.ProofOfDecomposition.TreeFacts
 import all Gusfield2007.ProofOfDecomposition.Uniqueness
 import all Gusfield2007.Solution
+import all Phylogenetics.Coalescent.Absorption
+import all Phylogenetics.Coalescent.BinaryForest
+import all Phylogenetics.Coalescent.Defs
+import all Phylogenetics.Coalescent.Factorization
+import all Phylogenetics.Coalescent.Forest
+import all Phylogenetics.Coalescent.Lump
+import all Phylogenetics.Coalescent.Outcome
+import all Phylogenetics.Coalescent.PMF
+import all Phylogenetics.Coalescent.Relabel
+import all Phylogenetics.Coalescent.Tavare
+import all Phylogenetics.Coalescent.Times.DeathProcess
+import all Phylogenetics.Coalescent.Times.Forest
+import all Phylogenetics.Coalescent.Times.Kingman
+import all Phylogenetics.Coalescent.Times.Measurable
+import all Phylogenetics.Coalescent.Times.Population
+import all Phylogenetics.Coalescent.Times.Sources
+import all Phylogenetics.Coalescent.Times.Topology
+import all Phylogenetics.Coalescent.Trace
+import all Phylogenetics.Computation.Caterpillar5
+import all Phylogenetics.Computation.Codes
+import all Phylogenetics.Computation.Engine
+import all Phylogenetics.Computation.FiveTaxa
+import all Phylogenetics.Computation.FourTaxa
+import all Phylogenetics.Computation.ThreeTaxa
+import all Phylogenetics.Computation.Toolkit
+import all Phylogenetics.ForMathlib.Algebra.BigOperators.List
+import all Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
+import all Phylogenetics.ForMathlib.Analysis.MatrixExponential
+import all Phylogenetics.ForMathlib.Analysis.SpecialFunctions.GibbsInequality
+import all Phylogenetics.ForMathlib.Combinatorics.SimpleGraph.DeleteEdges
+import all Phylogenetics.ForMathlib.Data.Fin.Basic
+import all Phylogenetics.ForMathlib.Data.Fin.VecNotation
+import all Phylogenetics.ForMathlib.Data.Finset.Basic
+import all Phylogenetics.ForMathlib.Data.Finset.Card
+import all Phylogenetics.ForMathlib.Data.Matrix.Mul
+import all Phylogenetics.ForMathlib.Data.Set.Card
+import all Phylogenetics.ForMathlib.Logic.Relation
+import all Phylogenetics.ForMathlib.MeasureTheory.CountablePiecewise
+import all Phylogenetics.ForMathlib.MeasureTheory.HaarPreimage
+import all Phylogenetics.ForMathlib.MeasureTheory.WithTop
+import all Phylogenetics.ForMathlib.Probability.Distributions.Exponential
+import all Phylogenetics.ForMathlib.Probability.Distributions.Gaussian
+import all Phylogenetics.ForMathlib.Probability.Independence.Pi
+import all Phylogenetics.ForMathlib.Probability.UniformOn
+import all Phylogenetics.Graph.Basic
+import all Phylogenetics.Graph.Blobs
+import all Phylogenetics.Graph.BridgeCutLaminar
+import all Phylogenetics.Graph.Connectivity
+import all Phylogenetics.Graph.CutUniqueness
+import all Phylogenetics.Graph.Defs
+import all Phylogenetics.Graph.Degree
+import all Phylogenetics.Graph.Tree
+import all Phylogenetics.Hierarchy.Basic
+import all Phylogenetics.Hierarchy.Counts
+import all Phylogenetics.Hierarchy.Defs
+import all Phylogenetics.Hierarchy.Quartets
+import all Phylogenetics.Hierarchy.RootLocation
+import all Phylogenetics.Hierarchy.SpeciesTree
+import all Phylogenetics.MSC.Basic
+import all Phylogenetics.MSC.Classify
+import all Phylogenetics.MSC.Contract
+import all Phylogenetics.MSC.Defs
+import all Phylogenetics.MSC.History
+import all Phylogenetics.MSC.Marginal
+import all Phylogenetics.MSC.MultiSample
+import all Phylogenetics.MSC.Relabel
+import all Phylogenetics.MSC.Shapes
+import all Phylogenetics.MSC.Small
+import all Phylogenetics.MSC.Times.Basic
+import all Phylogenetics.MSC.Times.Defs
+import all Phylogenetics.MSC.Times.Marginal
+import all Phylogenetics.MSC.Times.Topology
+import all Phylogenetics.Models.Distribution
+import all Phylogenetics.Models.Pruning
+import all Phylogenetics.Models.SiteLaw
+import all Phylogenetics.Models.Substitution
+import all Phylogenetics.NMSC.Analytic
+import all Phylogenetics.NMSC.Basic
+import all Phylogenetics.NMSC.ChoiceMetric
+import all Phylogenetics.NMSC.Defs
+import all Phylogenetics.NMSC.DisplayedTreeModel
+import all Phylogenetics.NMSC.Exchangeability
+import all Phylogenetics.NMSC.Factor
+import all Phylogenetics.NMSC.Generic
+import all Phylogenetics.NMSC.Glue
+import all Phylogenetics.NMSC.History
+import all Phylogenetics.NMSC.Induced
+import all Phylogenetics.NMSC.InducedAbove
+import all Phylogenetics.NMSC.InducedParams
+import all Phylogenetics.NMSC.InducedRestrict
+import all Phylogenetics.NMSC.InducedSuppress
+import all Phylogenetics.NMSC.Inheritance
+import all Phylogenetics.NMSC.Level1.Arms
+import all Phylogenetics.NMSC.Level1.Basic
+import all Phylogenetics.NMSC.Level1.Consistency
+import all Phylogenetics.NMSC.Level1.Context
+import all Phylogenetics.NMSC.Level1.Cycle
+import all Phylogenetics.NMSC.Level1.Defs
+import all Phylogenetics.NMSC.Level1.Displays
+import all Phylogenetics.NMSC.Level1.GeneTrees
+import all Phylogenetics.NMSC.Level1.General
+import all Phylogenetics.NMSC.Level1.MetricCycle.Basic
+import all Phylogenetics.NMSC.Level1.MetricCycle.Instance
+import all Phylogenetics.NMSC.Level1.MetricCycle.RationalLengths
+import all Phylogenetics.NMSC.Level1.MetricCycle.Realization
+import all Phylogenetics.NMSC.Level1.MetricCycle.Reflection
+import all Phylogenetics.NMSC.Level1.Process
+import all Phylogenetics.NMSC.Level1.Sampling
+import all Phylogenetics.NMSC.Level1.Symmetry
+import all Phylogenetics.NMSC.Marginal
+import all Phylogenetics.NMSC.SpeciesTree
+import all Phylogenetics.NMSC.Symmetry
+import all Phylogenetics.NMSC.TreeCF
+import all Phylogenetics.NMSC.Witness
+import all Phylogenetics.Network.AncestralRestriction
+import all Phylogenetics.Network.Basic
+import all Phylogenetics.Network.CutHierarchy
+import all Phylogenetics.Network.Cuts
+import all Phylogenetics.Network.Defs
+import all Phylogenetics.Network.DeletedArcs
+import all Phylogenetics.Network.Induced
+import all Phylogenetics.Network.InducedMetric
+import all Phylogenetics.Network.Level1.CyclicOrder
+import all Phylogenetics.Network.Level1.Defs
+import all Phylogenetics.Network.Level1.Digraph.Basic
+import all Phylogenetics.Network.Level1.Digraph.Complete
+import all Phylogenetics.Network.Level1.Digraph.CompleteCycle
+import all Phylogenetics.Network.Level1.Digraph.CompleteDesc
+import all Phylogenetics.Network.Level1.Digraph.CompleteEmbed
+import all Phylogenetics.Network.Level1.Digraph.Correspondence
+import all Phylogenetics.Network.Level1.Digraph.CycleHybrid
+import all Phylogenetics.Network.Level1.Digraph.Defs
+import all Phylogenetics.Network.Level1.Digraph.Invariance
+import all Phylogenetics.Network.Level1.Digraph.Invariant
+import all Phylogenetics.Network.Level1.Digraph.InvariantCycle
+import all Phylogenetics.Network.Level1.Digraph.InvariantSide
+import all Phylogenetics.Network.Level1.Digraph.InvariantTree
+import all Phylogenetics.Network.Level1.Digraph.OfNet
+import all Phylogenetics.Network.Level1.Digraph.Sound
+import all Phylogenetics.Network.Level1.LevelOne
+import all Phylogenetics.Network.Level1.ToRootedNetwork
+import all Phylogenetics.Network.OfHierarchy
+import all Phylogenetics.Network.PendantCuts
+import all Phylogenetics.Network.Quartets
+import all Phylogenetics.Network.Semidirected
+import all Phylogenetics.Network.TreeOfBlobs
+import all Phylogenetics.Tree.AstralDP
+import all Phylogenetics.Tree.Defs
+import all Phylogenetics.Tree.Detach
+import all Phylogenetics.Tree.FourPoint
+import all Phylogenetics.Tree.GeneTree.AnchorNode
+import all Phylogenetics.Tree.GeneTree.Annotate
+import all Phylogenetics.Tree.GeneTree.Basic
+import all Phylogenetics.Tree.GeneTree.Quartets
+import all Phylogenetics.Tree.GeneTree.Timed
+import all Phylogenetics.Tree.GeneTree.TimedInduce
+import all Phylogenetics.Tree.GeneTree.TimedPaths
+import all Phylogenetics.Tree.GeneTree.Vertices
+import all Phylogenetics.Tree.Metric
+import all Phylogenetics.Tree.NNI
+import all Phylogenetics.Tree.NeighborJoining
+import all Phylogenetics.Tree.RobinsonFoulds
+import all Phylogenetics.Tree.Splice
+import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
+import all Phylogenetics.Tree.Star
 import all Phylogenetics.Tree.XTree
 
 /-!
@@ -127,9 +294,9 @@ available: the module system does not export them otherwise. The traversal tests
 precomputed set of the library's constants; looking up each constant's module instead
 (`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
 
-The library `Phylogenetics`, which this project requires, is audited with it: its modules that the
-project imports have `import all` lines, and `isLibraryModule` counts them, so that one run covers
-every axiom that a result depends on.
+The library `Phylogenetics`, which this project requires, is audited with it: each of its modules
+has an `import all` line, and `isLibraryModule` counts them, so that one run covers every axiom that
+a result depends on.
 Keep one `import all` line per module of the libraries, each on its own line: a module that is
 missing is still imported through the others, but without its proofs, and the audit then misses the
 axioms and the routes inside them. CI checks the list.

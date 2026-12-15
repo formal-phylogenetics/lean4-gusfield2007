@@ -9,8 +9,8 @@ project:
     (2007), 1247-1272, with the sources that only it uses: Gusfield 1991, Gusfield, Eddhu, Langley
     2004, Myers, Griffiths 2003, Hudson, Kaplan 1985 and Song, Hein 2005. The paper treats
     phylogenetic networks with recombination. The formalization imports Mathlib, and from the
-    library lean4-phylogenetics only the Splits Equivalence Theorem, whose modules import Mathlib
-    only.
+    library lean4-phylogenetics the Splits Equivalence Theorem, general lemmas on deleting an edge
+    and on acyclic relations, and the pairs of a list.
 
 
     Proved: the Decomposition Theorem for phylogenetic networks, the sufficient conditions for
@@ -140,10 +140,12 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "adapts"
     note: >-
-      The project imports these modules of this library, pinned at commit 3fcabfd:
-      Phylogenetics.Tree.SplitsEquivalence, the Splits Equivalence Theorem, and
-      Phylogenetics.Tree.XTree, what it needs about X-trees. Both import Mathlib only. The rest of
-      the code imports Mathlib only.
+      The project imports these modules of this library, pinned at commit 20f3611:
+      Phylogenetics.Tree.SplitsEquivalence, the Splits Equivalence Theorem;
+      Phylogenetics.Tree.XTree, what it needs about X-trees;
+      Phylogenetics.ForMathlib.Logic.Relation, acyclicity from a rank that increases along a
+      relation; and Phylogenetics.Computation.Codes, for the pairs of a list. The rest of the code
+      imports Mathlib only.
   - id: "https://github.com/formal-phylogenetics/lean4-camus"
     relationship: "independent"
     note: "Surveyed; no code used."

@@ -223,12 +223,12 @@ theorem IsTBar.eq_center [Finite W] (hT : IsTBar M T φ edge) {C : (incompatGrap
     (hv₀ : ∀ k : SuperChar M, k.1 = C → v₀ ∈ edge k) (hv₀' : ∀ k : SuperChar M, k.1 = C → ∀ r : M, charValue k r = true → ¬ SameSide T (edge k) (φ r) v₀)
     (hnot : ∀ k : SuperChar M, k.1 = C → ∀ r : M, charValue k r = true → ¬ SameSide T (edge k) (φ r) v) : v = v₀ := by
   by_contra hne
-  obtain ⟨u, hu, hus⟩ := Phylogenetics.SplitsEquivalence.exists_adj_reachable_deleteEdges hT.isTree.connected (Ne.symm hne)
+  obtain ⟨u, hu, hus⟩ := SimpleGraph.Connected.exists_adj_reachable_deleteEdges hT.isTree.connected (Ne.symm hne)
   obtain ⟨k, hk₁, hk₂⟩ := adj_center_labelled hT hnt hv₀ hv₀' hu
   obtain ⟨r, hr⟩ := exists_charValue_eq_true k
   have hfar : SameSide T (edge k) u (φ r) := by
     rw [hk₂]
-    refine (Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or hT.isTree.connected v₀ u (φ r)).resolve_left fun h => hv₀' k hk₁ r hr ?_
+    refine (SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT.isTree.connected v₀ u (φ r)).resolve_left fun h => hv₀' k hk₁ r hr ?_
     rw [hk₂]
     exact h.symm
   refine hnot k hk₁ r hr ?_
@@ -270,7 +270,7 @@ theorem IsTBar.onOneSide_of_isDominantFor [Finite W] (hT : IsTBar M T φ edge) {
   have hfar : ∀ {S : C'.supp → Bool} (hS : S ∈ restrictRows C'.supp M) {y : W}, edge ⟨C', ⟨S, hS⟩⟩ = s(v, y) → ∀ {r} (hr : r ∈ M), C'.supp.domRestrict r = S →
       SameSide T s(v, y) y (φ ⟨r, hr⟩) := by
     intro S hS y hy r hr hrS
-    refine (Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or hT.isTree.connected v y _).resolve_left fun h => hv' ⟨C', ⟨S, hS⟩⟩ rfl ⟨r, hr⟩ (decide_eq_true hrS) ?_
+    refine (SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT.isTree.connected v y _).resolve_left fun h => hv' ⟨C', ⟨S, hS⟩⟩ rfl ⟨r, hr⟩ (decide_eq_true hrS) ?_
     rw [hy]
     exact h.symm
   have hb := sameSide_left_of_sameSide hT.isTree ha₂ ha₃ hyy (hfar hS₂m hy₂ hr₂ hr₂S) (hfar hS₃m hy₃ hr₃ hr₃S) hss
@@ -305,7 +305,7 @@ theorem IsTBar.exists_row_of_center [Finite W] (hT : IsTBar M T φ edge) {C : (i
     obtain ⟨x, hx₁, hx₂⟩ := exists_label_sameSide hT.isTree hT.labelled (edge ⟨C, ⟨_, hS hr⟩⟩) (edge k') y
     have hfar : SameSide T (edge ⟨C, ⟨_, hS hr⟩⟩) y (φ ⟨r, hr⟩) := by
       rw [hy]
-      refine (Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or hT.isTree.connected v y _).resolve_left fun h => hv' ⟨C, ⟨_, hS hr⟩⟩ rfl ⟨r, hr⟩ (decide_eq_true rfl) ?_
+      refine (SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT.isTree.connected v y _).resolve_left fun h => hv' ⟨C, ⟨_, hS hr⟩⟩ rfl ⟨r, hr⟩ (decide_eq_true rfl) ?_
       rw [hy]
       exact h.symm
     have h₁ : charValue (⟨C, ⟨_, hS hr⟩⟩ : SuperChar M) x = true :=

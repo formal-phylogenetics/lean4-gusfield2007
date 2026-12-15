@@ -17,5 +17,5 @@ splits are pairwise compatible (`exists_xTree_iff`), and the `X`-tree is then un
   its label.
 
 The library's `Phylogenetics/Tree/XTree.lean` has what's about trees and laminar families, also used by the Perfect Phylogeny Theorem and by `Gusfield2007.ProofOfDecomposition.TreeFacts`. Both library modules import Mathlib
-only, as `Gusfield2007` does. The library has related results in another representation: `Phylogenetics.isUnrootedTree_iff` is
+and the library's lemmas on reachability after deleting an edge (`Phylogenetics/ForMathlib/Combinatorics/SimpleGraph/DeleteEdges.lean`) only. The library has related results in another representation: `Phylogenetics.isUnrootedTree_iff` is
 the existence half for split families containing all the singletons, and `Phylogenetics.hierarchyNetwork` is the graph of a hierarchy.

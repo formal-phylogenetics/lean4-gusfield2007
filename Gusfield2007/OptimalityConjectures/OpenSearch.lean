@@ -3,6 +3,7 @@ module
 public import Gusfield2007.OptimalityConjectures.LabelSearch
 public import Gusfield2007.OptimalityConjectures.OpenStatements
 public import Gusfield2007.Basic.Data.Nat.Bitwise
+public import Phylogenetics.Computation.Codes
 
 /-!
 # Gusfield et al. 2007: a verified search on two extra labels, and histories from lists
@@ -22,6 +23,8 @@ namespace Gusfield2007
 
 namespace LabelSearch
 
+open Phylogenetics.Computation (pairsL mem_pairsL mem_pairsL_of_ne)
+
 /-! ### The labels that can come next -/
 
 /-- All the numbers below `2 ^ k` each of whose bits is that of `p` or `p'`. -/
@@ -34,11 +37,6 @@ def sub (p p' : ℕ) : ℕ → List ℕ
     else
       bif Nat.testBit p' k then sub p p' k ++ (sub p p' k).map (fun x => Nat.lor x (2 ^ k))
       else sub p p' k
-
-/-- The pairs of a list. -/
-def pairsOf : List ℕ → List (ℕ × ℕ)
-  | [] => []
-  | p :: l => l.map (fun q => (p, q)) ++ pairsOf l
 
 /-- Each of `a` is a mix of `b`. -/
 def dominated (a b : ℕ × ℕ) : Bool := isMix a.1 b.1 b.2 && isMix a.2 b.1 b.2
@@ -54,7 +52,7 @@ def coverPairs (P : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
 /-- The sequences one step from `X`: with one site changed, or a mix of two. -/
 def cands (m : ℕ) (X : List ℕ) : List ℕ :=
   X.flatMap (fun p => (List.range m).map fun i => Nat.xor p (2 ^ i)) ++
-    (coverPairs (pairsOf X)).flatMap fun pq => sub pq.1 pq.2 m
+    (coverPairs (pairsL X)).flatMap fun pq => sub pq.1 pq.2 m
 
 /-- The masks of `Ds` that contain no other. -/
 def minMasks (Ds : List ℕ) : List ℕ :=
@@ -110,7 +108,7 @@ def level2 (fuel : ℕ) (X1 rest1 Mc : List ℕ) (z2 : ℕ) : Bool :=
 
 /-- After the first extra label. -/
 def level1' (fuel m : ℕ) (Mc : List ℕ) (c : List ℕ × List ℕ) : Bool :=
-  !c.2.isEmpty && (progAll m (table c.2 c.1) (coverPairs (pairsOf c.1)) c.1).all (level2 fuel c.1 c.2 Mc)
+  !c.2.isEmpty && (progAll m (table c.2 c.1) (coverPairs (pairsL c.1)) c.1).all (level2 fuel c.1 c.2 Mc)
 
 /-- The first extra label `z1`: from the rows `X0` that the root generates among the rows `Mc`, no second label gives all the rows. -/
 def level1 (fuel m : ℕ) (X0 rest0 Mc : List ℕ) (z1 : ℕ) : Bool :=
@@ -196,21 +194,6 @@ theorem mem_sub {p p' : ℕ} : ∀ (k q : ℕ), q < 2 ^ k → (∀ i < k, q.test
         · rw [hk, hp']
       rw [hone hb]
       exact List.mem_map_of_mem hsub
-
-theorem mem_pairsOf_of_ne {p p' : ℕ} : ∀ {X : List ℕ}, p ∈ X → p' ∈ X → p ≠ p' → (p, p') ∈ pairsOf X ∨ (p', p) ∈ pairsOf X := by
-  intro X
-  induction X with
-  | nil => simp
-  | cons a l ih =>
-    intro hp hp' hne
-    rw [pairsOf]
-    rcases List.mem_cons.1 hp with rfl | hp₁ <;> rcases List.mem_cons.1 hp' with rfl | hp₂
-    · exact absurd rfl hne
-    · exact Or.inl (List.mem_append_left _ (List.mem_map_of_mem hp₂))
-    · exact Or.inr (List.mem_append_left _ (List.mem_map_of_mem hp₁))
-    · rcases ih hp₁ hp₂ hne with h | h
-      · exact Or.inl (List.mem_append_right _ h)
-      · exact Or.inr (List.mem_append_right _ h)
 
 theorem exists_coverPairs {P : List (ℕ × ℕ)} {a : ℕ × ℕ} (ha : a ∈ P) : ∃ b ∈ coverPairs P, a = b ∨ dominated a b = true := by
   by_cases h : (maxPairs P).any (dominated a) = true
@@ -343,19 +326,6 @@ theorem mem_dedupN : ∀ (l acc : List ℕ) (x : ℕ), x ∈ l ∨ x ∈ acc →
         · exact Or.inr (List.mem_cons_self ..)
         · exact Or.inl h
       · exact Or.inr (List.mem_cons_of_mem _ h)
-
-theorem mem_of_mem_pairsOf {p p' : ℕ} : ∀ {X : List ℕ}, (p, p') ∈ pairsOf X → p ∈ X ∧ p' ∈ X := by
-  intro X
-  induction X with
-  | nil => simp [pairsOf]
-  | cons a l ih =>
-    intro h
-    rw [pairsOf] at h
-    rcases List.mem_append.1 h with h | h
-    · obtain ⟨q, hq, he⟩ := List.mem_map.1 h
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-      exact ⟨List.mem_cons_self .., List.mem_cons_of_mem _ hq⟩
-    · exact ⟨List.mem_cons_of_mem _ (ih h).1, List.mem_cons_of_mem _ (ih h).2⟩
 
 theorem mem_of_mem_coverPairs {P : List (ℕ × ℕ)} {b : ℕ × ℕ} (h : b ∈ coverPairs P) : b ∈ P := by
   rcases List.mem_append.1 h with h | h
@@ -615,7 +585,7 @@ theorem mem_cands_of_isFlip {X : List ℕ} {i : Fin m} {p q : Fin m → Bool} (h
 theorem mem_cands_of_mix {X : List ℕ} {p p' q : Fin m → Bool} (h : Recombinant .multiple p p' q) (hp : code p ∈ X) (hp' : code p' ∈ X) (hne : code p ≠ code p') :
     code q ∈ cands m X := by
   have hmix := isMix_iff.1 (isMix_of_isMix h)
-  have hkey : ∀ a b, (a = code p ∧ b = code p') ∨ (a = code p' ∧ b = code p) → (a, b) ∈ pairsOf X → code q ∈ cands m X := by
+  have hkey : ∀ a b, (a = code p ∧ b = code p') ∨ (a = code p' ∧ b = code p) → (a, b) ∈ pairsL X → code q ∈ cands m X := by
     intro a b hab habm
     obtain ⟨c, hc, hac⟩ := exists_coverPairs habm
     refine List.mem_append_right _ (List.mem_flatMap.2 ⟨c, hc, mem_sub _ _ (code_lt q) fun i _ => ?_⟩)
@@ -634,7 +604,7 @@ theorem mem_cands_of_mix {X : List ℕ} {p p' q : Fin m → Bool} (h : Recombina
         exact h₁
       · rw [hq]
         exact h₂
-  rcases mem_pairsOf_of_ne hp hp' hne with h' | h'
+  rcases mem_pairsL_of_ne hp hp' hne with h' | h'
   · exact hkey _ _ (Or.inl ⟨rfl, rfl⟩) h'
   · exact hkey _ _ (Or.inr ⟨rfl, rfl⟩) h'
 
@@ -673,14 +643,14 @@ theorem mem_cands_of_step {X : List ℕ} {q : Fin m → Bool} (hq : code q ∉ X
     rw [this]
     exact hp
 
-/-- The pairs `coverPairs (pairsOf X)` cover the mixes of `X`. -/
+/-- The pairs `coverPairs (pairsL X)` cover the mixes of `X`. -/
 theorem cover_of_coverPairs {X : List ℕ} :
-    ∀ u ∈ X, ∀ v ∈ X, u ≠ v → ∃ c ∈ coverPairs (pairsOf X), c.1 ∈ X ∧ c.2 ∈ X ∧ ∀ k, (u.testBit k = c.1.testBit k ∨ u.testBit k = c.2.testBit k) ∧ (v.testBit k = c.1.testBit k ∨ v.testBit k = c.2.testBit k) := by
+    ∀ u ∈ X, ∀ v ∈ X, u ≠ v → ∃ c ∈ coverPairs (pairsL X), c.1 ∈ X ∧ c.2 ∈ X ∧ ∀ k, (u.testBit k = c.1.testBit k ∨ u.testBit k = c.2.testBit k) ∧ (v.testBit k = c.1.testBit k ∨ v.testBit k = c.2.testBit k) := by
   intro u hu v hv huv
-  have hkey : ∀ a b, (a = u ∧ b = v) ∨ (a = v ∧ b = u) → (a, b) ∈ pairsOf X → ∃ c ∈ coverPairs (pairsOf X), c.1 ∈ X ∧ c.2 ∈ X ∧ ∀ k, (u.testBit k = c.1.testBit k ∨ u.testBit k = c.2.testBit k) ∧ (v.testBit k = c.1.testBit k ∨ v.testBit k = c.2.testBit k) := by
+  have hkey : ∀ a b, (a = u ∧ b = v) ∨ (a = v ∧ b = u) → (a, b) ∈ pairsL X → ∃ c ∈ coverPairs (pairsL X), c.1 ∈ X ∧ c.2 ∈ X ∧ ∀ k, (u.testBit k = c.1.testBit k ∨ u.testBit k = c.2.testBit k) ∧ (v.testBit k = c.1.testBit k ∨ v.testBit k = c.2.testBit k) := by
     intro a b hab habm
     obtain ⟨c, hc, hac⟩ := exists_coverPairs habm
-    have hcX := mem_of_mem_pairsOf (p := c.1) (p' := c.2) (mem_of_mem_coverPairs hc)
+    have hcX := mem_pairsL (mem_of_mem_coverPairs hc)
     refine ⟨c, hc, hcX.1, hcX.2, fun k => ?_⟩
     have hbits : (a.testBit k = c.1.testBit k ∨ a.testBit k = c.2.testBit k) ∧ (b.testBit k = c.1.testBit k ∨ b.testBit k = c.2.testBit k) := by
       rcases hac with hac | hac
@@ -691,7 +661,7 @@ theorem cover_of_coverPairs {X : List ℕ} :
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact hbits
     · exact ⟨hbits.2, hbits.1⟩
-  rcases mem_pairsOf_of_ne hu hv huv with h | h
+  rcases mem_pairsL_of_ne hu hv huv with h | h
   · exact hkey _ _ (Or.inl ⟨rfl, rfl⟩) h
   · exact hkey _ _ (Or.inr ⟨rfl, rfl⟩) h
 
@@ -789,7 +759,7 @@ theorem lt_RS_of_check2 {M : Finset (Fin m → Bool)} {Mc X0 rest0 : List ℕ} {
   have hq₂rest : ∀ r ∈ rest1, code q₂ ≠ r := fun r hr h => by
     rw [← h] at hr
     exact hq₂M ((hcodeM q₂).1 (hrest _ (c₄ _ hr)).1)
-  by_cases hprog : code q₂ ∈ progAll m (table rest1 X1) (coverPairs (pairsOf X1)) X1
+  by_cases hprog : code q₂ ∈ progAll m (table rest1 X1) (coverPairs (pairsL X1)) X1
   · have hl2 := List.all_eq_true.1 hl1₂ _ hprog
     rw [level2, Bool.or_eq_true, Bool.or_eq_true, memN_iff, memN_iff] at hl2
     rcases hl2 with (hl2 | hl2) | hl2

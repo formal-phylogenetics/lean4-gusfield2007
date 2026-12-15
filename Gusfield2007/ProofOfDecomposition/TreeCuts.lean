@@ -49,7 +49,7 @@ theorem IsCut.eq_of_sameSide (hs : IsCut T e s) {u v : W} (h : SameSide T e u v)
 theorem IsCut.sameSide_of_eq (hT : T.Preconnected) {a b : W} (hs : IsCut T s(a, b) s) (hab : T.Adj a b) {u v : W}
     (h : s u = s v) : SameSide T s(a, b) u v := by
   have : Nonempty W := ⟨a⟩
-  have key : ∀ x, SameSide T s(a, b) a x ∨ SameSide T s(a, b) b x := Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or ⟨hT⟩ a b
+  have key : ∀ x, SameSide T s(a, b) a x ∨ SameSide T s(a, b) b x := SimpleGraph.Connected.reachable_or_reachable_deleteEdges ⟨hT⟩ a b
   have hne := hs.ne_self hab
   rcases key u with hu | hu <;> rcases key v with hv | hv
   · exact (SimpleGraph.Reachable.symm hu).trans hv
